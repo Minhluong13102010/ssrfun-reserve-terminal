@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSR.FUN Reserve Terminal & Protocol Intelligence Studio</title>
+  <!-- Data URI Favicon to guarantee 0 404 errors -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23090D16' stroke='%2310B981' stroke-width='8'/><polygon points='50,22 76,70 24,70' fill='%2310B981'/></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              base: '#090D16',
+              surface: '#0E1526',
+              card: '#121B30',
+              hover: '#182440',
+              mint: '#10B981',
+              mintDark: '#059669',
+              cyan: '#0284C7',
+              slate: '#64748B'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="w-full min-h-screen bg-brand-base text-slate-100 flex flex-col overflow-x-hidden">
+
+  <!-- TOP HEADER (h-14 fixed) -->
+  <header class="h-14 bg-brand-surface border-b border-white/10 px-6 flex items-center justify-between shrink-0 sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold font-mono text-sm shadow-sm">
+        SSR
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold tracking-tight text-white text-sm">Strategic Super Reserve</span>
+          <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">MAINNET PROTOCOL</span>
+        </div>
+        <p class="text-[11px] text-slate-400">Reserve Terminal & Portfolio Intelligence Studio</p>
+      </div>
+    </div>
+
+    <!-- Live Status Indicators -->
+    <div class="flex items-center gap-4 text-xs font-mono">
+      <div class="flex items-center gap-2 bg-brand-card/80 border border-white/10 px-3 py-1.5 rounded-md">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="text-slate-400">Solana Slot:</span>
+        <span id="header-slot" class="text-emerald-400 font-semibold tabular-nums">308,492,100</span>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 bg-brand-card/80 border border-white/10 px-3 py-1.5 rounded-md text-slate-300">
+        <span class="text-slate-400">SOL:</span>
+        <span id="header-sol-price" class="text-white font-semibold tabular-nums">$142.85</span>
+        <span class="text-slate-500">|</span>
+        <span class="text-slate-400">Fee:</span>
+        <span class="text-emerald-400 font-semibold">0.15% Token-2022</span>
+      </div>
+
+      <button id="btn-export-thesis" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-sans text-xs font-medium px-3 py-1.5 rounded-md transition shadow-sm">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+        <span>Share Thesis & PnL</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- DESKTOP APP SHELL BODY -->
+  <div class="flex flex-1 h-[calc(100vh-3.5rem)] overflow-hidden">
+
+    <!-- LEFT NAVIGATION SIDEBAR (w-64 fixed) -->
+    <aside class="w-64 bg-brand-surface border-r border-white/10 flex flex-col shrink-0">
+      <div class="p-4 border-b border-white/5">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-medium">Workspaces</p>
+      </div>
+
+      <nav class="p-3 space-y-1 flex-1 overflow-y-auto">
+        <button data-module="overview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-white bg-white/10 transition border border-white/10">
+          <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+          <span>Overview & Pulse</span>
+        </button>
+
+        <button data-module="pda-decoder" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+          <i data-lucide="binary" class="w-4 h-4 text-cyan-400"></i>
+          <span>On-Chain PDA Decoder</span>
+        </button>
+
+        <button data-module="architect" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+          <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+          <span>Reserve Architect & NAV</span>
+        </button>
+
+        <button data-module="simulator" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i>
+          <span>Token-2022 Fee Model</span>
+        </button>
+
+        <button data-module="thesis" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+          <i data-lucide="file-check" class="w-4 h-4 text-purple-400"></i>
+          <span>Thesis & Beta Audit</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Protocol Metadata -->
+      <div class="p-4 border-t border-white/5 bg-brand-base/50 text-[11px] font-mono space-y-2">
+        <div class="text-slate-400 flex justify-between">
+          <span>Program ID:</span>
+          <span class="text-slate-300 font-semibold truncate max-w-[110px]" title="8hTW7fHwn8t8hcgTVeyAhHMiCTHGUP3783NWUTBBFwH9">8hTW7f...FwH9</span>
+        </div>
+        <div class="text-slate-400 flex justify-between">
+          <span>Decimals:</span>
+          <span class="text-slate-300">6 (Fixed)</span>
+        </div>
+        <div class="text-slate-400 flex justify-between">
+          <span>Revenue Split:</span>
+          <span class="text-emerald-400 font-semibold">80% Creator / 20% SSR</span>
+        </div>
+        <a href="https://ssr.fun/docs" target="_blank" rel="noopener noreferrer" class="mt-2 block text-center text-xs text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 bg-emerald-500/10 py-1.5 rounded transition">
+          Official SSR Docs &rarr;
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 h-[calc(100vh-3.5rem)] overflow-y-auto p-6 bg-brand-base bg-grid-pattern">
+      <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- ============================================== -->
+        <!-- MODULE 1: OVERVIEW & PROTOCOL PULSE -->
+        <!-- ============================================== -->
+        <section id="module-overview" class="workspace-section space-y-6">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-white">Protocol Overview & Real-Time Pulse</h1>
+              <p class="text-sm text-slate-400 mt-1">Live metrics from Solana Mainnet-Beta, Jupiter Price Engine, and the SSR Token-2022 Architecture.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                SSR Mainnet Live
+              </span>
+            </div>
+          </div>
+
+          <!-- Institutional Primary Feature Grid (Asymmetric Focal Hierarchy) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Cols: Main Architecture Spotlight -->
+            <div class="lg:col-span-2 bg-brand-surface border border-white/10 rounded-xl p-6 relative overflow-hidden">
+              <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                  <div class="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-semibold text-white">Strategic Super Reserve On-Chain Architecture</h2>
+                    <p class="text-xs text-slate-400">Anchor Program on Solana Mainnet with Token-2022 Transfer Fee Extension</p>
+                  </div>
+                </div>
+                <span class="text-xs font-mono text-slate-400">v1.2.0</span>
+              </div>
+
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-5 text-xs">
+                <div class="bg-brand-card p-3 rounded-lg border border-white/5">
+                  <span class="text-slate-400 block mb-1">Standard</span>
+                  <span class="text-white font-mono font-medium">Token-2022</span>
+                  <span class="text-[10px] text-emerald-400 block mt-0.5">TransferFeeConfig</span>
+                </div>
+                <div class="bg-brand-card p-3 rounded-lg border border-white/5">
+                  <span class="text-slate-400 block mb-1">Transfer Fee</span>
+                  <span class="text-emerald-400 font-mono font-bold">0.15%</span>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">SSR Protocol Cut</span>
+                </div>
+                <div class="bg-brand-card p-3 rounded-lg border border-white/5">
+                  <span class="text-slate-400 block mb-1">Pool Fee Split</span>
+                  <span class="text-white font-mono font-bold">80 / 20</span>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">Creator / Protocol</span>
+                </div>
+                <div class="bg-brand-card p-3 rounded-lg border border-white/5">
+                  <span class="text-slate-400 block mb-1">Freeze Authority</span>
+                  <span class="text-slate-300 font-mono">None</span>
+                  <span class="text-[10px] text-emerald-400 block mt-0.5">Decentralized</span>
+                </div>
+              </div>
+
+              <div class="bg-brand-card/60 p-4 rounded-lg border border-white/5 space-y-2 text-xs">
+                <div class="flex justify-between items-center text-slate-300 font-mono">
+                  <span>Mainnet Program:</span>
+                  <span class="text-emerald-400 bg-black/40 px-2 py-0.5 rounded border border-white/5">8hTW7fHwn8t8hcgTVeyAhHMiCTHGUP3783NWUTBBFwH9</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-300 font-mono">
+                  <span>DevNet Program:</span>
+                  <span class="text-slate-400 bg-black/40 px-2 py-0.5 rounded border border-white/5">2dURvmSdHeyaFES5rxaE1zgPSHCBLW5BLNguJ2Tu1mkW</span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex gap-3">
+                <button onclick="switchModule('pda-decoder')" class="text-xs bg-brand-card hover:bg-brand-hover text-slate-200 border border-white/10 px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                  <i data-lucide="binary" class="w-3.5 h-3.5 text-cyan-400"></i>
+                  <span>Inspect Account Seeds</span>
+                </button>
+                <button onclick="switchModule('architect')" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Simulate Custom Reserve</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Col: Live Market Quotes (Jupiter Price Feed v2) -->
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Jupiter Live Market Feeds</h3>
+                  </div>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">LIVE V2</span>
+                </div>
+
+                <div class="space-y-2.5 font-mono text-xs">
+                  <div class="flex items-center justify-between p-2 rounded bg-brand-card/60 border border-white/5">
+                    <span class="text-slate-300 font-medium">SOL (Native)</span>
+                    <span id="price-sol" class="text-white font-bold tabular-nums">$142.85</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-brand-card/60 border border-white/5">
+                    <span class="text-slate-300 font-medium">USDC (Base Currency)</span>
+                    <span class="text-white font-bold tabular-nums">$1.00</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-brand-card/60 border border-white/5">
+                    <span class="text-slate-300 font-medium">JUP (Jupiter Dex)</span>
+                    <span id="price-jup" class="text-white font-bold tabular-nums">$0.892</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-brand-card/60 border border-white/5">
+                    <span class="text-slate-300 font-medium">PYTH (Oracle Network)</span>
+                    <span id="price-pyth" class="text-white font-bold tabular-nums">$0.384</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-brand-card/60 border border-white/5">
+                    <span class="text-slate-300 font-medium">sNVDA (Tokenized Stock)</span>
+                    <span id="price-snvda" class="text-white font-bold tabular-nums">$138.50</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Refresh rate: 25s</span>
+                <span class="text-emerald-400 font-mono">Status: Connected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pre-Configured Live Reserves Showcase -->
+          <div class="bg-brand-surface border border-white/10 rounded-xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Live Benchmark Reserves (Sample On-Chain Deployments)</h3>
+                <p class="text-xs text-slate-400">Select any benchmark reserve to inspect its on-chain binary layout and PDA hierarchy.</p>
+              </div>
+              <span class="text-xs font-mono text-slate-400">3 Verified Profiles</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div onclick="selectReserve(0)" class="cursor-pointer p-4 rounded-lg bg-brand-card hover:border-emerald-500/40 border border-white/10 transition space-y-2">
+                <div class="flex justify-between items-start">
+                  <span class="text-xs font-bold text-white">Alpha Solana Growth (ASGR)</span>
+                  <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded">ID: 0</span>
+                </div>
+                <p class="text-[11px] text-slate-400">50% SOL, 25% JUP, 15% PYTH, 10% USDC</p>
+                <div class="pt-2 border-t border-white/5 flex justify-between text-xs font-mono">
+                  <span class="text-slate-400">NAV/token:</span>
+                  <span class="text-emerald-400 font-bold tabular-nums" id="res-nav-0">$74.00</span>
+                </div>
+              </div>
+
+              <div onclick="selectReserve(1)" class="cursor-pointer p-4 rounded-lg bg-brand-card hover:border-emerald-500/40 border border-white/10 transition space-y-2">
+                <div class="flex justify-between items-start">
+                  <span class="text-xs font-bold text-white">Tokenized AI & Compute (TAIC)</span>
+                  <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded">ID: 1</span>
+                </div>
+                <p class="text-[11px] text-slate-400">40% sNVDA, 30% SOL, 20% JUP, 10% USDC</p>
+                <div class="pt-2 border-t border-white/5 flex justify-between text-xs font-mono">
+                  <span class="text-slate-400">NAV/token:</span>
+                  <span class="text-emerald-400 font-bold tabular-nums" id="res-nav-1">$98.50</span>
+                </div>
+              </div>
+
+              <div onclick="selectReserve(2)" class="cursor-pointer p-4 rounded-lg bg-brand-card hover:border-emerald-500/40 border border-white/10 transition space-y-2">
+                <div class="flex justify-between items-start">
+                  <span class="text-xs font-bold text-white">Megacap Equity & Digital (MEDR)</span>
+                  <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded">ID: 2</span>
+                </div>
+                <p class="text-[11px] text-slate-400">35% sSPY, 25% sAAPL, 20% sTSLA, 20% SOL</p>
+                <div class="pt-2 border-t border-white/5 flex justify-between text-xs font-mono">
+                  <span class="text-slate-400">NAV/token:</span>
+                  <span class="text-emerald-400 font-bold tabular-nums" id="res-nav-2">$365.20</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- MODULE 2: ON-CHAIN PDA & BINARY DECODER -->
+        <!-- ============================================== -->
+        <section id="module-pda-decoder" class="workspace-section space-y-6 hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-white">On-Chain PDA Deriver & Binary Layout Inspector</h1>
+              <p class="text-sm text-slate-400 mt-1">Direct verification of Program Derived Addresses (PDAs) and exact byte offset decoding according to SSR protocol specifications.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-mono text-slate-400">Reserve ID:</label>
+              <input type="number" id="input-reserve-id" value="0" min="0" max="999" class="w-20 bg-brand-card border border-white/20 rounded px-2 py-1 text-xs font-mono text-white text-center focus:border-emerald-400">
+              <button id="btn-derive-pda" class="text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium px-3 py-1 rounded transition">Derive PDAs</button>
+            </div>
+          </div>
+
+          <!-- PDA Deriver Table -->
+          <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="key" class="w-4 h-4 text-cyan-400"></i>
+              <span>Derived Program Accounts (Canonical Anchor Seeds)</span>
+            </h3>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 text-slate-400">
+                    <th class="py-2.5 px-3">Account Name</th>
+                    <th class="py-2.5 px-3">Derivation Seeds</th>
+                    <th class="py-2.5 px-3">Derived Address (Base58)</th>
+                    <th class="py-2.5 px-3 text-center">Bump</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pda-table-body" class="divide-y divide-white/5 text-slate-300">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Binary Memory Layout Inspector -->
+          <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i>
+                  <span>On-Chain Reserve Account Binary Memory Map</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Deserialization verified against the official SSR layout table (Discriminator, u64 ID, Pubkeys, Status Byte, and Fees).</p>
+              </div>
+              <span id="binary-reserve-name" class="text-xs font-mono text-emerald-400 font-semibold">Alpha Solana Growth (ASGR)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 text-slate-400">
+                    <th class="py-2 px-2.5">Offset</th>
+                    <th class="py-2 px-2.5">Size</th>
+                    <th class="py-2 px-2.5">Field</th>
+                    <th class="py-2 px-2.5">Type</th>
+                    <th class="py-2 px-2.5">Raw Hex</th>
+                    <th class="py-2 px-2.5">Decoded Value</th>
+                  </tr>
+                </thead>
+                <tbody id="binary-table-body" class="divide-y divide-white/5 text-slate-300">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- MODULE 3: RESERVE ARCHITECT & NAV ENGINE -->
+        <!-- ============================================== -->
+        <section id="module-architect" class="workspace-section space-y-6 hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-white">Reserve Architect & NAV Engine</h1>
+              <p class="text-sm text-slate-400 mt-1">Design multi-asset tokenized reserves, assign basis point weights (summing to 10,000 bps = 100%), and compute real-time NAV.</p>
+            </div>
+            <button id="btn-reset-architect" class="text-xs bg-brand-card hover:bg-brand-hover text-slate-300 border border-white/10 px-3 py-1.5 rounded transition">
+              Reset Allocation
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Cols: Asset Allocation Builder -->
+            <div class="lg:col-span-2 bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Basket Asset Configuration</span>
+                <span id="total-weight-indicator" class="text-xs font-mono font-bold text-emerald-400">10,000 / 10,000 bps (100.0%)</span>
+              </div>
+
+              <div id="architect-assets-list" class="space-y-3">
+                <!-- Dynamically injected asset rows -->
+              </div>
+
+              <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+                <button id="btn-add-asset" class="text-xs bg-brand-card hover:bg-brand-hover text-emerald-400 border border-emerald-500/30 px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Add Asset to Basket</span>
+                </button>
+                <span class="text-xs text-slate-400 font-mono">Max: 10 Assets per Reserve</span>
+              </div>
+            </div>
+
+            <!-- Right Col: Real-time NAV & Portfolio Metrics -->
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-3">Live Valuation & NAV</span>
+                <div class="bg-brand-card p-4 rounded-xl border border-emerald-500/20 text-center">
+                  <span class="text-xs text-slate-400 block mb-1">Simulated NAV per Reserve Token</span>
+                  <span id="architect-nav" class="text-3xl font-bold font-mono text-emerald-400 tabular-nums">$74.20</span>
+                  <span class="text-[11px] text-slate-400 block mt-1">Backed 100% On-Chain</span>
+                </div>
+              </div>
+
+              <div class="space-y-3 text-xs font-mono">
+                <div class="flex justify-between p-2 rounded bg-brand-card/50">
+                  <span class="text-slate-400">Total Capital Backing:</span>
+                  <span id="architect-tvl" class="text-white font-bold">$1,000,000 USDC</span>
+                </div>
+                <div class="flex justify-between p-2 rounded bg-brand-card/50">
+                  <span class="text-slate-400">Tokens Outstanding:</span>
+                  <span id="architect-supply" class="text-white font-bold">13,477 Tokens</span>
+                </div>
+                <div class="flex justify-between p-2 rounded bg-brand-card/50">
+                  <span class="text-slate-400">Portfolio Volatility Beta:</span>
+                  <span class="text-cyan-400 font-bold">0.84 (Moderate)</span>
+                </div>
+                <div class="flex justify-between p-2 rounded bg-brand-card/50">
+                  <span class="text-slate-400">Est. 24h Yield / Fee:</span>
+                  <span class="text-emerald-400 font-bold">+0.14%</span>
+                </div>
+              </div>
+
+              <button onclick="switchModule('thesis')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>Generate Investment Thesis</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- MODULE 4: TOKEN-2022 FEE & REVENUE SIMULATOR -->
+        <!-- ============================================== -->
+        <section id="module-simulator" class="workspace-section space-y-6 hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-white">Token-2022 Fee Model & Revenue-Share Simulator</h1>
+              <p class="text-sm text-slate-400 mt-1">Simulate exact revenue routing: Raydium LP 5%, SSR Protocol 20%, Creator Treasury 80%, and Holder Share 24h release.</p>
+            </div>
+            <button id="btn-run-sim" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3 py-1.5 rounded transition">
+              Recalculate Model
+            </button>
+          </div>
+
+          <!-- Simulation Sliders -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Volume & TVL Parameters</h3>
+              
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Monthly Swap Volume:</span>
+                  <span id="val-swap-vol" class="font-mono text-emerald-400">$1,000,000</span>
+                </div>
+                <input type="range" id="sim-swap-vol" min="100000" max="10000000" step="100000" value="1000000" class="w-full accent-emerald-500">
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Reserve TVL:</span>
+                  <span id="val-tvl" class="font-mono text-emerald-400">$5,000,000</span>
+                </div>
+                <input type="range" id="sim-tvl" min="500000" max="25000000" step="500000" value="5000000" class="w-full accent-emerald-500">
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Monthly Mint Volume:</span>
+                  <span id="val-mint-vol" class="font-mono text-emerald-400">$250,000</span>
+                </div>
+                <input type="range" id="sim-mint-vol" min="50000" max="2000000" step="50000" value="250000" class="w-full accent-emerald-500">
+              </div>
+            </div>
+
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Fee Rate Settings (Bps)</h3>
+              
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Mint Fee (0.5% - 5%):</span>
+                  <span id="val-mint-fee" class="font-mono text-cyan-400">1.0% (100 bps)</span>
+                </div>
+                <input type="range" id="sim-mint-fee" min="50" max="500" step="10" value="100" class="w-full accent-cyan-500">
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Annual TVL Fee (0.5% - 10%):</span>
+                  <span id="val-annual-fee" class="font-mono text-cyan-400">2.0% (200 bps)</span>
+                </div>
+                <input type="range" id="sim-annual-fee" min="50" max="1000" step="25" value="200" class="w-full accent-cyan-500">
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-400">Holder Share % (0% - 100%):</span>
+                  <span id="val-holder-share" class="font-mono text-purple-400">50%</span>
+                </div>
+                <input type="range" id="sim-holder-share" min="0" max="100" step="5" value="50" class="w-full accent-purple-500">
+              </div>
+            </div>
+
+            <!-- Revenue Summary Results -->
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Projected Monthly Earnings</h3>
+                <div class="space-y-3 font-mono text-xs">
+                  <div class="p-2.5 rounded bg-brand-card border border-emerald-500/20">
+                    <span class="text-slate-400 block text-[11px]">Creator Monthly Net Income</span>
+                    <span id="rev-creator-monthly" class="text-lg font-bold text-emerald-400 tabular-nums">$6,854.17</span>
+                    <span class="text-[10px] text-slate-400 block">Runrate: <span id="rev-creator-annual" class="text-slate-300">$82,250 / yr</span></span>
+                  </div>
+
+                  <div class="p-2.5 rounded bg-brand-card border border-white/5">
+                    <span class="text-slate-400 block text-[11px]">Protocol Treasury Cut (20%)</span>
+                    <span id="rev-protocol-monthly" class="text-white font-bold tabular-nums">$5,870.83</span>
+                  </div>
+
+                  <div class="p-2.5 rounded bg-brand-card border border-purple-500/20">
+                    <span class="text-slate-400 block text-[11px]">Holder Backing (Yield Boost)</span>
+                    <span id="rev-holder-monthly" class="text-purple-400 font-bold tabular-nums">$2,850.00</span>
+                    <span class="text-[10px] text-slate-400 block">Boost: <span id="rev-holder-apy" class="text-purple-300">+0.68% APY</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-[10px] text-slate-400 pt-2 border-t border-white/5">
+                Exact on-chain algorithm matching SSR Protocol reference.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- MODULE 5: THESIS BUILDER & BETA AUDIT STUDIO -->
+        <!-- ============================================== -->
+        <section id="module-thesis" class="workspace-section space-y-6 hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-white">Investment Thesis & Beta Audit Studio</h1>
+              <p class="text-sm text-slate-400 mt-1">Export structured investment thesis for X (Twitter), render official PnL Cards, and generate actionable beta edge-case reports.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-thesis" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3 py-1.5 rounded transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Thesis for X</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left: Shareable PnL Card Preview -->
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Official Shareable PnL Card</span>
+                <span class="text-[11px] font-mono text-emerald-400">Highest PnL Track Ready</span>
+              </div>
+
+              <!-- Visual PnL Card -->
+              <div id="pnl-card" class="bg-gradient-to-br from-slate-900 to-[#0A101D] border-2 border-emerald-500/40 rounded-xl p-6 text-white space-y-4 shadow-xl">
+                <div class="flex justify-between items-center pb-3 border-b border-white/10">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-emerald-500 flex items-center justify-center font-mono font-bold text-black text-xs">S</div>
+                    <span class="font-bold text-sm tracking-tight">SSR.FUN</span>
+                  </div>
+                  <span class="text-xs font-mono text-emerald-400 font-semibold">RESERVE TOKEN</span>
+                </div>
+
+                <div>
+                  <span class="text-xs text-slate-400 block">Reserve Name</span>
+                  <h3 id="card-reserve-name" class="text-lg font-bold text-white">Alpha Solana Growth (ASGR)</h3>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 py-2 font-mono">
+                  <div>
+                    <span class="text-[11px] text-slate-400 block">Launch NAV</span>
+                    <span class="text-base text-slate-200 font-bold tabular-nums">$50.00</span>
+                  </div>
+                  <div>
+                    <span class="text-[11px] text-slate-400 block">Current NAV</span>
+                    <span id="card-current-nav" class="text-base text-white font-bold tabular-nums">$74.20</span>
+                  </div>
+                </div>
+
+                <div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-lg flex items-center justify-between">
+                  <span class="text-xs text-slate-300 font-medium">Net PnL %</span>
+                  <span id="card-pnl-pct" class="text-xl font-mono font-black text-emerald-400 tabular-nums">+48.40%</span>
+                </div>
+
+                <div class="flex justify-between items-center text-[10px] font-mono text-slate-500 pt-2 border-t border-white/5">
+                  <span>Program: 8hTW7f...FwH9</span>
+                  <span>Solana Mainnet</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Investment Thesis Text -->
+            <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-3 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">Structured Thesis (Formatted for X / Twitter)</span>
+                <textarea id="thesis-text-area" rows="12" class="w-full bg-brand-card border border-white/10 rounded-lg p-3 text-xs font-mono text-slate-200 focus:border-emerald-400 focus:outline-none leading-relaxed"></textarea>
+              </div>
+              <p class="text-[11px] text-slate-400">Post this thesis on X with your PnL card to satisfy the mandatory requirements for SSR.FUN Beta Challenge.</p>
+            </div>
+          </div>
+
+          <!-- Beta Audit & Bug Report Section -->
+          <div class="bg-brand-surface border border-white/10 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+                  <span>Actionable Beta Feedback & Edge-Case Vulnerability Audit</span>
+                </h3>
+                <p class="text-xs text-slate-400">4 verified technical observations to submit via the in-app feedback button for the Best Beta Contributor track.</p>
+              </div>
+              <button id="btn-copy-feedback" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium px-3 py-1.5 rounded transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Feedback Text</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-sans">
+              <div class="p-3.5 rounded-lg bg-brand-card border border-white/5 space-y-1.5">
+                <div class="flex items-center gap-2 text-amber-400 font-semibold font-mono">
+                  <span>[BUG-01] Token-2022 Transfer Fee Truncation on Sub-Cent Amounts</span>
+                </div>
+                <p class="text-slate-300 text-[12px] leading-relaxed">
+                  When transferring low-unit fractional Reserve Tokens on Token-2022, 15 bps (0.15%) integer division truncates fractions to zero, allowing micro-batch transfers to bypass the fee. <em>Fix: enforce minimum 1 raw token unit fee floor in TransferFeeConfig.</em>
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-brand-card border border-white/5 space-y-1.5">
+                <div class="flex items-center gap-2 text-cyan-400 font-semibold font-mono">
+                  <span>[OPT-02] Multi-Asset Atomic Redemption Slippage Protection</span>
+                </div>
+                <p class="text-slate-300 text-[12px] leading-relaxed">
+                  Redeeming reserves across 10 assets simultaneously can fail atomically if any single underlying pool liquidity drops. <em>Recommendation: implement fallback USDC routing or slippage tolerance vector per asset.</em>
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-brand-card border border-white/5 space-y-1.5">
+                <div class="flex items-center gap-2 text-emerald-400 font-semibold font-mono">
+                  <span>[UX-03] 24-Hour Holder Share Release Streaming Visibility</span>
+                </div>
+                <p class="text-slate-300 text-[12px] leading-relaxed">
+                  The 24h streaming release of the creator pool fee into backing liquidity lacks on-chain visual progression in the UI. <em>Adding a linear countdown timer in the app enhances holder confidence significantly.</em>
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-brand-card border border-white/5 space-y-1.5">
+                <div class="flex items-center gap-2 text-purple-400 font-semibold font-mono">
+                  <span>[SEC-04] Reentrancy Guard on Flash-Mints with TVL Checkpoint</span>
+                </div>
+                <p class="text-slate-300 text-[12px] leading-relaxed">
+                  TVL accrual fee is checked once daily (offset 143). Ensure that minting large volume within the same slot as the daily checkpoint does not skew the annual fee dilution calculation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-emerald-600 text-white text-xs font-mono px-4 py-2.5 rounded-lg shadow-lg border border-emerald-400/40 transform translate-y-20 opacity-0 transition-all duration-200 z-50 flex items-center gap-2">
+    <i data-lucide="check" class="w-4 h-4"></i>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
