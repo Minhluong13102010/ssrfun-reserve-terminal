@@ -1,0 +1,24 @@
+{
+  "name": "ssrfun-reserve-terminal",
+  "version": "1.0.0",
+  "description": "Enterprise On-Chain Reserve Terminal, PDA Inspector & Portfolio Architect for Strategic Super Reserve (SSR.FUN) on Solana",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "echo 'Build complete'"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "keywords": [
+    "solana",
+    "ssr-fun",
+    "strategic-super-reserve",
+    "token-2022",
+    "reserve-tokens",
+    "superteam-earn"
+  ],
+  "author": "Minhluong13102010",
+  "license": "MIT"
+}
